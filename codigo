@@ -1,0 +1,51 @@
+
+int botoesCodificador[4] = {2, 3, 4, 5};
+int botoesDecodificador[3] = {6, 7, 8};
+
+int ledsCodificador[2] = {9, 10};
+
+int ledsDecodificador[8] = {11, 12, 13, A0, A1, A2, A3, A4};
+
+// Chave seletora (modo)
+int chaveModo = A5;
+
+void setup() {
+  for (int i = 0; i < 4; i++) pinMode(botoesCodificador[i], INPUT_PULLUP);
+  for (int i = 0; i < 3; i++) pinMode(botoesDecodificador[i], INPUT_PULLUP);
+  for (int i = 0; i < 2; i++) pinMode(ledsCodificador[i], OUTPUT);
+  for (int i = 0; i < 8; i++) pinMode(ledsDecodificador[i], OUTPUT);
+  pinMode(chaveModo, INPUT_PULLUP);
+}
+
+void loop() {
+  // Verifica modo (LOW = codificador, HIGH = decodificador)
+  bool modoDecodificador = !digitalRead(chaveModo);
+
+  if (!modoDecodificador) {
+    for (int i = 0; i < 2; i++) digitalWrite(ledsCodificador[i], LOW);
+    for (int i = 0; i < 8; i++) digitalWrite(ledsDecodificador[i], LOW);
+
+    for (int i = 0; i < 4; i++) {
+      if (!digitalRead(botoesCodificador[i])) {
+        int codigo = i;
+        digitalWrite(ledsCodificador[0], bitRead(codigo, 0));
+        digitalWrite(ledsCodificador[1], bitRead(codigo, 1));
+      }
+    }
+
+  } else {
+    for (int i = 0; i < 2; i++) digitalWrite(ledsCodificador[i], LOW);
+    for (int i = 0; i < 8; i++) digitalWrite(ledsDecodificador[i], LOW);
+
+    int valor = 0;
+    for (int i = 0; i < 3; i++) {
+      int estado = !digitalRead(botoesDecodificador[i]);
+      valor += estado << i;
+    }
+    if (valor >= 0 && valor < 8) {
+      digitalWrite(ledsDecodificador[valor], HIGH);
+    }
+  }
+
+  delay(100);
+}
